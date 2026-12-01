@@ -1,9 +1,7 @@
+
 import express from "express"
-
 import cors from "cors"
-
 import mysql2 from "mysql2"
-
 import "dotenv/config"
 
 const app = express()
@@ -18,49 +16,66 @@ const sql = mysql2.createPool({
     database: process.env.NOME_BANCO
 })
 
-app.get("/", (request, response) => { 
+// ROTA PARA LISTAR AS MÚSICAS
+app.get("/", (request, response) => {
+
     const comandoSelect = "SELECT * FROM musicas_pedro_kayke"
 
-    sql.query(comandoSelect, (error, data) => { 
+    sql.query(comandoSelect, (error, data) => {
 
-        if(error){
+        if (error) {
             console.log(error)
+            response.status(500).json({ mensagem: "Erro ao buscar músicas" })
             return
         }
 
-       response.json(data)
+        response.json(data)
 
     })
 })
 
-
-
+// ROTA PARA CADASTRAR MÚSICAS
 app.post("/cadastrar", (request, response) => {
 
-   
-    const { titulo, artista, genero, ano, duracao } = request.body;
+    const { titulo, artista, genero, ano, duracao } = request.body
 
-  
-    const comandoInsert = "INSERT INTO musicas_pedro_kayke (titulo, artista, genero, ano, duracao) VALUES (?, ?, ?, ?, ?)";
+    const comandoInsert = "INSERT INTO musicas_pedro_kayke (titulo, artista, genero, ano, duracao) VALUES (?, ?, ?, ?, ?)"
 
-    
     sql.query(comandoInsert, [titulo, artista, genero, ano, duracao], (error) => {
 
         if (error) {
-            console.log(error);
-            response.status(500).json({ mensagem: "Erro ao cadastrar música" });
-            return;
+            console.log(error)
+            response.status(500).json({ mensagem: "Erro ao cadastrar música" })
+            return
         }
 
-        response.status(201).json({ mensagem: "Música cadastrada com sucesso!" });
+        response.status(201).json({ mensagem: "Música cadastrada com sucesso!" })
 
-    });
+    })
+})
 
-});
+// ROTA PARA APAGAR MÚSICAS
+app.delete("/apagar/:id", (request, response) => {
 
+    const { id } = request.params
 
+    const comandoDelete = "DELETE FROM musicas_pedro_kayke WHERE id = ?"
 
-app.listen (3000, () => {
+    sql.query(comandoDelete, [id], (error) => {
+
+        if (error) {
+            console.log(error)
+            response.status(500).json({ mensagem: "Erro ao apagar música" })
+            return
+        }
+
+        response.json({ mensagem: "Música apagada com sucesso!" })
+
+    })
+})
+
+// INICIAR SERVIDOR
+app.listen(3000, () => {
     console.log("Servidor Online")
 })
 
