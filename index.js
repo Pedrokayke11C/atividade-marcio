@@ -1,4 +1,3 @@
-
 import express from "express"
 import cors from "cors"
 import mysql2 from "mysql2"
@@ -70,6 +69,46 @@ app.delete("/apagar/:id", (request, response) => {
         }
 
         response.json({ mensagem: "Música apagada com sucesso!" })
+
+    })
+})
+
+// ROTA PARA BUSCAR UMA MÚSICA PELO ID
+app.get("/musica/:id", (request, response) => {
+
+    const { id } = request.params
+
+    const comandoSelect = "SELECT * FROM musicas_pedro_kayke WHERE id = ?"
+
+    sql.query(comandoSelect, [id], (error, data) => {
+
+        if (error) {
+            console.log(error)
+            response.status(500).json({ mensagem: "Erro ao buscar música" })
+            return
+        }
+
+        response.json(data[0])
+
+    })
+})
+
+// ROTA PARA EDITAR MÚSICA
+app.put("/editar/:id", (request, response) => {
+
+    const { id } = request.params
+    const { titulo, artista, genero, ano, duracao } = request.body
+
+    const comandoUpdate = "UPDATE musicas_pedro_kayke SET titulo = ?, artista = ?, genero = ?, ano = ?, duracao = ? WHERE id = ?"
+
+    sql.query(comandoUpdate, [titulo, artista, genero, ano, duracao, id], (error) => {
+
+        if (error) {
+            console.log(error)
+            return
+        }
+
+        response.json({ mensagem: "Música alterada com sucesso!" })
 
     })
 })
